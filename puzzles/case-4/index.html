@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Case File #4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Gochi+Hand&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #1d1838;
+    --paper: #f7f3e8;
+    --gold: #f4c542;
+    --red: #d7375a;
+    --green: #1f8a4c;
+    --font-type: "Special Elite", "Courier New", monospace;
+    --font-hand: "Gochi Hand", "Comic Sans MS", cursive;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--paper); color: var(--ink); font-family: var(--font-type); }
+  [hidden] { display: none !important; }
+
+  .wrap { padding: 10px 16px 20px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .head { width: 100%; max-width: 900px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px; }
+  .head h1 { margin: 0; font-size: clamp(18px, 2.6vw, 26px); }
+  .hint { margin: 0; font-size: 15px; text-align: center; max-width: 760px; line-height: 1.45; }
+
+  .dots { display: flex; gap: 8px; }
+  .dots span { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--ink); background: #fff; }
+  .dots span.done { background: var(--green); border-color: var(--green); }
+  .dots span.now { background: var(--gold); }
+
+  .card { width: 100%; max-width: 900px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .shot { width: 100%; border-radius: 10px; border: 4px solid var(--ink); display: block; aspect-ratio: 16 / 9; object-fit: cover; background: #ddd; }
+  .stage { position: relative; width: 100%; }
+  .spot { position: absolute; border: 0; padding: 0; margin: 0; background: transparent; border-radius: 18px; cursor: pointer; }
+  .spot:hover { background: rgba(255,255,255,.22); box-shadow: 0 0 0 4px var(--gold); }
+  .spot:focus-visible { outline: 4px solid var(--gold); outline-offset: 2px; }
+  .spot.bad { animation: shake .4s; box-shadow: 0 0 0 4px var(--red); background: rgba(215,55,90,.25); }
+  .leads { text-align: left; margin: 14px auto 16px; max-width: 460px; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .leads li { display: flex; gap: 10px; align-items: baseline; font-family: var(--font-hand); font-size: 24px; }
+  .leads li b { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--red); color: #fff; font-family: var(--font-type); font-size: 17px; display: inline-flex; align-items: center; justify-content: center; }
+  .prompt { margin: 0; font-size: clamp(16px, 2.2vw, 21px); text-align: center; }
+
+  form { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .answer-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  input[type=text] { font: inherit; font-size: 20px; padding: 10px 14px; width: min(260px, 70vw); border: 3px solid var(--ink); border-radius: 8px; text-align: center; background: #fff; }
+  input[type=text]:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .choices { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 760px; }
+  .choice { font: inherit; font-size: 17px; padding: 9px 16px; border-radius: 999px; border: 3px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; }
+  .choice:hover { background: #fff6d6; }
+  .choice:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+  .btn { font: inherit; font-size: 17px; padding: 10px 20px; border-radius: 8px; border: 2px solid var(--ink); cursor: pointer; }
+  .btn-go { background: var(--red); color: #fff; border-color: #fff; box-shadow: 0 3px 0 #8e1b30; letter-spacing: .04em; }
+  .btn-go:hover { filter: brightness(1.08); }
+  .btn-back { background: transparent; color: var(--ink); border: 2px solid rgba(29,24,56,.35); }
+  .btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .reveal { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .reveal .stamp { margin: 0; }
+  .msg { min-height: 1.3em; margin: 0; font-size: 15px; }
+
+  .bad { animation: shake .4s; border-color: var(--red) !important; }
+  @keyframes shake { 0%,100% { transform: none; } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+
+  .panel { width: 100%; max-width: 640px; background: #fff; border: 4px solid var(--ink); border-radius: 12px; padding: 22px 22px 18px; text-align: center; }
+  .panel h2 { margin: 0 0 10px; font-size: clamp(22px, 3.4vw, 32px); }
+  .panel p { line-height: 1.5; }
+  .stamp { display: inline-block; border: 4px solid var(--green); color: var(--green); font-size: 20px; letter-spacing: .14em; padding: 4px 16px; transform: rotate(-4deg); border-radius: 10px; margin-bottom: 10px; }
+  .stamp.red { border-color: var(--red); color: var(--red); }
+
+  .overlay { position: fixed; inset: 0; background: rgba(15,12,35,.7); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>Case File #4 · The Gauntlet</h1>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+  </div>
+
+  <!-- intro -->
+  <div class="panel" id="intro">
+    <div class="stamp red">FINAL TEST</div>
+    <h2>The Gauntlet</h2>
+    <p>Eight holiday puzzles, back to back. Answer them all in a row to clear the case file.</p>
+    <p><b>Miss one and you go all the way back to #1.</b></p>
+    <button type="button" class="btn btn-go" id="start">START THE GAUNTLET</button>
+  </div>
+
+  <!-- question -->
+  <div class="card" id="play" hidden>
+    <div class="stage" id="stage"><img class="shot" id="shot" alt=""></div>
+    <p class="prompt" id="prompt"></p>
+    <form id="form" novalidate>
+      <div class="answer-row" id="text-row">
+        <input type="text" id="guess" autocomplete="off" spellcheck="false" inputmode="numeric" aria-labelledby="prompt">
+        <button type="submit" class="btn btn-go">LOCK IT IN</button>
+      </div>
+      <div class="choices" id="choices" role="group" aria-labelledby="prompt"></div>
+      <p class="msg" id="msg" role="status"></p>
+    </form>
+    <div class="reveal" id="reveal" hidden>
+      <div class="stamp">CORRECT!</div>
+      <button type="button" class="btn btn-go" id="next">NEXT PUZZLE &rarr;</button>
+    </div>
+  </div>
+
+  <!-- done -->
+  <div class="panel" id="done" hidden>
+    <div class="stamp">GAUNTLET CLEARED</div>
+    <h2>All 8 puzzles solved!</h2>
+    <p>Nice work, detective. The North Police Department has three new leads on the Naughty Chip:</p>
+    <ol class="leads">
+      <li><b>1</b><span>He isn't wearing a hard hat.</span></li>
+      <li><b>2</b><span>He is in full color.</span></li>
+      <li><b>3</b><span>He is holding a prop.</span></li>
+    </ol>
+    <button type="button" class="btn btn-back" id="replay">Run it again</button>
+  </div>
+</div>
+
+<!-- missed -->
+<div class="overlay" id="miss" hidden>
+  <div class="panel" role="alertdialog" aria-modal="true" aria-labelledby="miss-title">
+    <div class="stamp red">MISSED</div>
+    <h2 id="miss-title">Back to the start!</h2>
+    <p id="miss-text"></p>
+    <button type="button" class="btn btn-go" id="restart">START OVER AT #1</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  // Answers are SHA-256 hashes of the answer in capital letters with spaces/punctuation removed.
+  const Q = [
+    { img: "q1-skater.jpg",   prompt: "How many times did the skater in purple jump?", type: "text",
+      ok: ["4523540f1504cd17100c4835e85b7eefd49911580f8efff0599a8f283be6b9e3", "3bb11745389d7e7165926c98c63b297928996038ec0786c75ebf4be06d2d0ad7"] },
+    { img: "q2-elf.jpg",      prompt: "Which of the cookies did Lockie the Elf eat? Click the cookie.", type: "spots",
+      // x/y/w/h are % of the picture; only the bottom row of cookies can be clicked
+      spots: [
+        { label: "Mitten",     x: 14.6, y: 66.7, w: 12.8, h: 25.9 },
+        { label: "Candy Cane", x: 31.0, y: 65.3, w: 7.3,  h: 27.3 },
+        { label: "Star",       x: 42.2, y: 68.5, w: 12.8, h: 21.8 },
+        { label: "Bell",       x: 58.6, y: 67.1, w: 11.7, h: 23.1 },
+        { label: "Stocking",   x: 74.2, y: 67.6, w: 15.4, h: 24.5 }
+      ],
+      ok: ["8e5299d96f41a1666abf60a616ad5b2254ba9df1d7e59179e95700ed7847ec48"] },
+    { img: "q3-presents.jpg", prompt: "How many presents are under the tree?", type: "text",
+      ok: ["624b60c58c9d8bfb6ff1886c2fd605d2adeb6ea4da576068201b6c6958ce93f4", "79ccd74c694f97a020b7eb52caabae0676f6e10c0fe9f1580461a6c005606316"] },
+    { img: "q4-stocking.jpg", prompt: "Which elf's stocking is missing? Click the stocking.", type: "spots",
+      // only the 5 loose stockings on the right can be clicked
+      spots: [
+        { label: "Quinn",   x: 63.6, y: 33.8, w: 9.2, h: 21.2 },
+        { label: "Dexter",  x: 74.3, y: 33.8, w: 9.2, h: 21.2 },
+        { label: "Nina",    x: 85.0, y: 33.8, w: 9.2, h: 21.2 },
+        { label: "Octavia", x: 69.1, y: 57.8, w: 9.2, h: 21.2 },
+        { label: "Forest",  x: 79.2, y: 57.8, w: 9.2, h: 21.2 }
+      ],
+      ok: ["c44794670eb3daf647024ca9c95e00327f5b51d5e5e4cd71d6a4e6c53b45933c"] },
+    { img: "q5-dreidel.jpg",  prompt: "How many coins are in the pot after these dreidel rolls?", type: "text",
+      ok: ["4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce", "1d79bf60835eb5cd16cdef124413a7552857e09ff50f62c40eb09ddc55d25829"] },
+    { img: "q6-five.jpg",     prompt: "How many “FIVE” cookies is Mrs. Claus going to bake?", type: "text",
+      ok: ["4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a", "edf9e3630fb7305a562d35bf4cb20afb879c8d4dcf16e2c21fa05107999c7f6c"] },
+    { img: "q7-ginger.jpg",   prompt: "Which house belongs to the gingerbread man asking “Which house is mine?” Click the house.", type: "spots",
+      // only the 4 numbered houses on the right can be clicked
+      spots: [
+        { label: "House 1", x: 44.3, y: 22.2, w: 25.3, h: 35.2 },
+        { label: "House 2", x: 73.7, y: 23.1, w: 25.3, h: 33.8 },
+        { label: "House 3", x: 43.2, y: 61.6, w: 25.5, h: 33.8 },
+        { label: "House 4", x: 75.0, y: 59.3, w: 24.0, h: 37.0 }
+      ],
+      ok: ["4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a"] },
+    { img: "q8-santa.jpg",    prompt: "The reindeer got hungry! How many holes are in Santa's suit?", type: "text",
+      ok: ["e629fa6598d732768f7c726b4b621285f9c3b85303900aa912017db7617d8bdb", "e33e82e47bfc54a619833c7e1c7834250b89475af28c5951a6806ab5ac9c7e6a"] }
+  ];
+  const SOLVED_KEY = "npd_case4_solved";
+  const $ = (id) => document.getElementById(id);
+
+  // Preload every image so the gauntlet moves fast
+  Q.forEach((q, n) => { const i = new Image(); i.src = q.img; const a = new Image(); a.src = `a${n + 1}.jpg`; });
+
+  const dots = $("dots");
+  Q.forEach(() => dots.appendChild(document.createElement("span")));
+  function paintDots(step) {
+    [...dots.children].forEach((d, i) => { d.className = i < step ? "done" : (i === step ? "now" : ""); });
+  }
+
+  const clean = (s) => String(s).toUpperCase().replace(/HOUSE/g, "").replace(/[^A-Z0-9]/g, "");
+  async function sha(s) {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+    return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  let step = 0, busy = false;
+
+  function show(which) {
+    $("intro").hidden = which !== "intro";
+    $("play").hidden = which !== "play";
+    $("done").hidden = which !== "done";
+  }
+
+  function renderQ() {
+    const q = Q[step];
+    paintDots(step);
+    $("shot").src = q.img;
+    $("shot").alt = `Puzzle ${step + 1} of ${Q.length}: ${q.prompt}`;
+    $("prompt").innerHTML = `<b>#${step + 1} of ${Q.length}:</b> ${q.prompt}`;
+    $("msg").textContent = "";
+    $("form").hidden = false;
+    $("reveal").hidden = true;
+    const isText = q.type === "text";
+    $("text-row").hidden = !isText;
+    const box = $("choices");
+    box.innerHTML = "";
+    $("stage").querySelectorAll(".spot").forEach((n) => n.remove());
+    if (q.type === "spots") {
+      q.spots.forEach((sp) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "spot";
+        b.setAttribute("aria-label", sp.label);
+        Object.assign(b.style, { left: sp.x + "%", top: sp.y + "%", width: sp.w + "%", height: sp.h + "%" });
+        b.addEventListener("click", () => check(sp.label, b));
+        $("stage").appendChild(b);
+      });
+    }
+    if (isText) {
+      const g = $("guess");
+      g.value = ""; g.classList.remove("bad");
+      g.focus({ preventScroll: true });
+    } else if (q.choices) {
+      q.choices.forEach((c) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "choice"; b.textContent = c;
+        b.addEventListener("click", () => check(c, b));
+        box.appendChild(b);
+      });
+    }
+    window.scrollTo(0, 0);
+  }
+
+  async function check(raw, el) {
+    if (busy) return;
+    const g = clean(raw);
+    if (!g) { $("msg").textContent = "Type an answer first."; $("guess").focus(); return; }
+    busy = true;
+    const right = Q[step].ok.includes(await sha(g));
+    if (right) {
+      busy = false;
+      const n = step + 1;
+      step++;
+      paintDots(step);
+      $("stage").querySelectorAll(".spot").forEach((x) => x.remove());
+      $("shot").src = `a${n}.jpg`;
+      $("shot").alt = `Answer to puzzle ${n}`;
+      $("form").hidden = true;
+      $("next").innerHTML = step >= Q.length ? "FINISH THE GAUNTLET &rarr;" : "NEXT PUZZLE &rarr;";
+      $("reveal").hidden = false;
+      $("next").focus({ preventScroll: true });
+    } else {
+      el.classList.remove("bad"); void el.offsetWidth; el.classList.add("bad");
+      setTimeout(() => {
+        busy = false;
+        $("miss-text").textContent = `That wasn't right. You made it through ${step} of ${Q.length}. Back to puzzle #1, detective!`;
+        $("miss").hidden = false;
+        $("restart").focus();
+      }, 420);
+    }
+  }
+
+  function finish() {
+    try { localStorage.setItem(SOLVED_KEY, "1"); } catch (e) {}
+    paintDots(Q.length);
+    show("done");
+  }
+
+  function begin() { step = 0; show("play"); renderQ(); }
+
+  $("form").addEventListener("submit", (e) => { e.preventDefault(); check($("guess").value, $("guess")); });
+  $("guess").addEventListener("input", () => { $("guess").classList.remove("bad"); $("msg").textContent = ""; });
+  $("start").addEventListener("click", begin);
+  $("next").addEventListener("click", () => { if (step >= Q.length) finish(); else renderQ(); });
+  $("restart").addEventListener("click", () => { $("miss").hidden = true; begin(); });
+  $("replay").addEventListener("click", begin);
+
+  let solved = false;
+  try { solved = localStorage.getItem(SOLVED_KEY) === "1"; } catch (e) {}
+  if (solved) { paintDots(Q.length); show("done"); } else { paintDots(-1); show("intro"); }
+})();
+</script>
+</body>
+</html>
