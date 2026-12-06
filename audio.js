@@ -11,13 +11,16 @@
     intro:     "assets/audio/agents-listen.mp3", // opening SFX (plays once)
     click:     "assets/audio/click.mp3",         // SFX for every selection
     office:    "assets/audio/loop-1.mp3",        // overworld
-    computer:  "assets/audio/loop-2.mp3",        // computer / case files (Pantry, streamed)
+    computer:  "assets/audio/loop-2.ogg",        // computer / case files (streamed, loops)
     board:     "assets/audio/loop-3.mp3",        // suspect board + accusation form
     submitted: "assets/audio/stocking-stuffers.ogg" // win screen after the correct guess
   };
   // Older Safari/iPhone can't play .ogg, so fall back to the matching .mp3 there
   try {
-    if (!new Audio().canPlayType('audio/ogg; codecs="vorbis"')) FILES.submitted = "assets/audio/stocking-stuffers.mp3";
+    if (!new Audio().canPlayType('audio/ogg; codecs="vorbis"')) {
+      FILES.submitted = "assets/audio/stocking-stuffers.mp3";
+      FILES.computer = "assets/audio/loop-2.mp3";
+    }
   } catch (e) {}
   const VOLUME = 0.8;
   const KEY_MUTE = "npd_muted_v1";
@@ -48,7 +51,7 @@
     try { p.src.disconnect(); } catch (e) {}
   }
 
-  // Long tracks (like the 46-minute computer track) stream instead of being fully
+  // Long tracks (like the computer track) stream instead of being fully
   // decoded into memory. They still run through `master`, so mute works.
   const STREAM = new Set(["computer"]);
   const streams = {};
